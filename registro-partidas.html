@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LudoBiblioteca - Registro de Partidas</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="brand">
+      <i data-lucide="dices" class="icon-brand"></i>
+      <h1>LudoBiblioteca</h1>
+    </div>
+    <div class="actions">
+      <a href="registro-juegos.html" class="btn btn-secondary">
+        <i data-lucide="box"></i> Juegos
+      </a>
+      <a href="registro-jugadores.html" class="btn btn-secondary">
+        <i data-lucide="users"></i> Jugadores
+      </a>
+      <a href="index.html" class="btn btn-secondary">
+        <i data-lucide="arrow-left"></i> Dashboard
+      </a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header style="margin-bottom: 1.5rem;">
+      <h2>Registro de Partidas (Firestore)</h2>
+      <p class="empty-text" style="text-align: left;">Registra resultados en la colección <code>partidas</code> y consulta el historial.</p>
+    </header>
+
+    <div class="dashboard-grid">
+      <!-- FORMULARIO DE PARTIDA -->
+      <section class="card section-card">
+        <div class="section-header">
+          <h2><i data-lucide="swords" class="icon-amber"></i> Nueva Partida</h2>
+        </div>
+
+        <form id="form-partida" class="modal-body" style="padding: 0;">
+          <div class="form-group">
+            <label for="juegoPartida">Juego *</label>
+            <select id="juegoPartida" name="juego" required style="width:100%; padding:0.6rem; border-radius:6px; border:1px solid var(--border-color);">
+              <option value="">Cargando juegos...</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fechaPartida">Fecha *</label>
+              <input type="date" id="fechaPartida" name="fecha" required>
+            </div>
+
+            <div class="form-group">
+              <label for="duracionRealPartida">Duración real (min)</label>
+              <input type="number" id="duracionRealPartida" name="duracionReal" min="1" step="5" placeholder="Ej: 75">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="ganadorPartida">Ganador</label>
+            <select id="ganadorPartida" name="ganador" style="width:100%; padding:0.6rem; border-radius:6px; border:1px solid var(--border-color);">
+              <option value="">Sin ganador / Cooperativa / Empate</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="notasPartida">Notas o marcador</label>
+            <input type="text" id="notasPartida" name="notas" placeholder="Ej: 10 PV, partida muy ajustada">
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+            Guardar Partida
+          </button>
+        </form>
+      </section>
+
+      <!-- HISTORIAL DE PARTIDAS -->
+      <section class="card section-card">
+        <div class="section-header">
+          <h2>Partidas en Firestore (<span id="count-partidas">0</span>)</h2>
+        </div>
+        <div id="lista-partidas-bd" class="section-content">
+          <p class="empty-text">Cargando partidas...</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    lucide.createIcons();
+  </script>
+  <script type="module" src="js/registro-partidas.js"></script>
+</body>
+</html>

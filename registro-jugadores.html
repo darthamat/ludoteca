@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LudoBiblioteca - Registro de Jugadores</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="brand">
+      <i data-lucide="dices" class="icon-brand"></i>
+      <h1>LudoBiblioteca</h1>
+    </div>
+    <div class="actions">
+      <a href="registro-juegos.html" class="btn btn-secondary">
+        <i data-lucide="box"></i> Juegos
+      </a>
+      <a href="index.html" class="btn btn-secondary">
+        <i data-lucide="arrow-left"></i> Dashboard
+      </a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header style="margin-bottom: 1.5rem;">
+      <h2>Registro de Jugadores (Firestore)</h2>
+      <p class="empty-text" style="text-align: left;">Da de alta jugadores en la colección <code>jugadores</code> de tu base de datos.</p>
+    </header>
+
+    <div class="dashboard-grid">
+      <section class="card section-card">
+        <div class="section-header">
+          <h2><i data-lucide="user-plus" class="icon-emerald"></i> Nuevo Jugador</h2>
+        </div>
+
+        <form id="form-jugador" class="modal-body" style="padding: 0;">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="nombreJugador">Nombre *</label>
+              <input type="text" id="nombreJugador" name="nombre" placeholder="Ej: Laura" required>
+            </div>
+            <div class="form-group">
+              <label for="apodoJugador">Apodo / Alias</label>
+              <input type="text" id="apodoJugador" name="apodo" placeholder="Ej: La Estratega">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="colorJugador">Color de ficha favorito</label>
+              <input type="color" id="colorJugador" name="color" value="#4f46e5" style="height:40px; padding:2px; cursor:pointer;">
+            </div>
+            <div class="form-group">
+              <label for="nivelJugador">Perfil / Experiencia</label>
+              <select id="nivelJugador" name="nivel" style="width:100%; padding:0.6rem; border-radius:6px; border:1px solid var(--border-color);">
+                <option value="Casual">Casual / Familiar</option>
+                <option value="Intermedio" selected>Intermedio</option>
+                <option value="Jugón">Jugón / Eurogamer</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="juegoFavorito">Juego Favorito</label>
+            <input type="text" id="juegoFavorito" name="juegoFavorito" placeholder="Ej: Terraforming Mars">
+          </div>
+
+          <div class="form-group">
+            <label for="avatarUrl">URL de Avatar</label>
+            <input type="url" id="avatarUrl" name="avatarUrl" placeholder="https://...">
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+            Guardar Jugador
+          </button>
+        </form>
+      </section>
+
+      <section class="card section-card">
+        <div class="section-header">
+          <h2>Jugadores en Firestore (<span id="count-jugadores">0</span>)</h2>
+        </div>
+        <div id="lista-jugadores-bd" class="section-content">
+          <p class="empty-text">Cargando jugadores...</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    lucide.createIcons();
+  </script>
+  <script type="module" src="js/registro-jugadores.js"></script>
+</body>
+</html>

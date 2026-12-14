@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LudoBiblioteca - Registro de Juegos</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="brand">
+      <i data-lucide="dices" class="icon-brand"></i>
+      <h1>LudoBiblioteca</h1>
+    </div>
+    <div class="actions">
+      <a href="registro-jugadores.html" class="btn btn-secondary">
+        <i data-lucide="users"></i> Jugadores
+      </a>
+      <a href="index.html" class="btn btn-secondary">
+        <i data-lucide="arrow-left"></i> Dashboard
+      </a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header style="margin-bottom: 1.5rem;">
+      <h2>Registro de Juegos (Firestore)</h2>
+      <p class="empty-text" style="text-align: left;">Busca en BGG o introduce los datos y guarda en la colección <code>juegos</code>.</p>
+    </header>
+
+    <div class="dashboard-grid">
+      <section class="card section-card">
+        <div class="section-header">
+          <h2><i data-lucide="box" class="icon-indigo"></i> Nuevo Juego</h2>
+        </div>
+
+        <form id="form-juego" class="modal-body" style="padding: 0;">
+          <div class="form-group">
+            <label for="titulo">Nombre del Juego *</label>
+            <div class="input-with-button">
+              <input type="text" id="titulo" name="titulo" placeholder="Ej: Catan, Wingspan..." required>
+              <button type="button" id="btn-buscar-bgg" class="btn btn-primary btn-search" title="Buscar en BoardGameGeek">
+                <i data-lucide="search"></i> Buscar BGG
+              </button>
+            </div>
+            <div id="bgg-resultados" class="bgg-results-list" style="display: none;"></div>
+            <span id="bgg-status" class="status-text"></span>
+          </div>
+
+          <div id="preview-container" class="preview-container" style="display: none;">
+            <img id="img-preview" src="" alt="Portada del juego">
+            <span class="preview-label">Portada detectada</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="autor">Autor / Diseñador</label>
+              <input type="text" id="autor" name="autor" placeholder="Ej: Klaus Teuber">
+            </div>
+            <div class="form-group">
+              <label for="anio">Año de publicación</label>
+              <input type="number" id="anio" name="anio" placeholder="Ej: 1995">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="minJugadores">Min. Jugadores</label>
+              <input type="number" id="minJugadores" name="minJugadores" min="1" value="1" required>
+            </div>
+            <div class="form-group">
+              <label for="maxJugadores">Máx. Jugadores</label>
+              <input type="number" id="maxJugadores" name="maxJugadores" min="1" value="4" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="duracion">Duración (minutos)</label>
+              <input type="number" id="duracion" name="duracion" min="5" step="5" value="60">
+            </div>
+            <div class="form-group">
+              <label for="categoria">Categoría</label>
+              <input type="text" id="categoria" name="categoria" placeholder="Ej: Estrategia, Familiar">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="imagenUrl">URL de la carátula</label>
+            <input type="url" id="imagenUrl" name="imagenUrl" placeholder="https://...">
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+            Guardar Juego
+          </button>
+        </form>
+      </section>
+
+      <section class="card section-card">
+        <div class="section-header">
+          <h2>Juegos en Firestore (<span id="count-juegos">0</span>)</h2>
+        </div>
+        <div id="lista-juegos-bd" class="section-content">
+          <p class="empty-text">Cargando juegos...</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    lucide.createIcons();
+  </script>
+  <script type="module" src="js/registro-juegos.js"></script>
+</body>
+</html>

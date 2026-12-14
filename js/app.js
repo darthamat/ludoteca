@@ -1,164 +1,277 @@
-// Importar módulos SDK de Firebase v10 (Añadido 'addDoc')
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getFirestore, collection, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+// ==========================================
+// LudoBiblioteca - Dashboard (js/app.js)
+// ==========================================
+import { db } from "./firebase-config.js";
+import {
+  collection,
+  getDocs,
+  addDoc
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-// Tu configuración de Firebase
-const firebaseConfig = {
-  apiKey: "AIzaSyDRJzjmWyWeFKCu2vxuQoQsiCfHjy5ufYc",
-  authDomain: "ludotecaybiblioteca.firebaseapp.com",
-  projectId: "ludotecaybiblioteca",
-  storageBucket: "ludotecaybiblioteca.firebasestorage.app",
-  messagingSenderId: "240120294378",
-  appId: "1:240120294378:web:c81859c7145dfbc951e093"
-};
+// ==========================================
+// REFERENCIAS AL DOM
+// ==========================================
+const totalJuegosEl = document.getElementById("total-juegos");
+const totalJugadoresEl = document.getElementById("total-jugadores");
+const totalPartidasEl = document.getElementById("total-partidas");
 
-// Inicializar Firebase
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+const listaJuegosEl = document.getElementById("lista-juegos");
+const listaJugadoresEl = document.getElementById("lista-jugadores");
+const listaPartidasEl = document.getElementById("lista-partidas");
 
-// Referencias a elementos del DOM
-const modalJuego = document.getElementById('modal-juego');
-const btnAbrirModal = document.querySelector('.section-card:nth-child(1) .btn-secondary');
-const btnCerrarModal = document.getElementById('btn-cerrar-modal');
-const btnCancelar = document.getElementById('btn-cancelar');
-const formJuego = document.getElementById('form-juego');
+// Modal de juego
+const modalJuego = document.getElementById("modal-juego");
+const btnAbrirModal = document.querySelector(".section-card:nth-child(1) .btn-secondary");
+const btnCerrarModal = document.getElementById("btn-cerrar-modal");
+const btnCancelar = document.getElementById("btn-cancelar");
+const formJuego = document.getElementById("form-juego");
 
-const btnBuscarBGG = document.getElementById('btn-buscar-bgg');
-const inputTitulo = document.getElementById('titulo');
-const statusBgg = document.getElementById('bgg-status');
-const resultadosDiv = document.getElementById('bgg-resultados');
-const previewContainer = document.getElementById('preview-container');
+// Buscador BGG dentro del modal
+const btnBuscarBGG = document.getElementById("btn-buscar-bgg");
+const inputTitulo = document.getElementById("titulo");
+const statusBgg = document.getElementById("bgg-status");
+const resultadosDiv = document.getElementById("bgg-resultados");
+const previewContainer = document.getElementById("preview-container");
+const imgPreview = document.getElementById("img-preview");
+
+// Endpoints XML API2 de BoardGameGeek
+const BGG_API_SEARCH = "https://boardgamegeek.com/xmlapi2/search";
+const BGG_API_THING = "https://boardgamegeek.com/xmlapi2/thing";
 
 // ==========================================
 // 1. CARGAR Y RENDERIZAR DASHBOARD
 // ==========================================
 async function cargarDashboard() {
   try {
-    const juegosSnap = await getDocs(collection(db, "juegos"));
-    const jugadoresSnap = await getDocs(collection(db, "jugadores"));
-    const partidasSnap = await getDocs(collection(db, "partidas"));
+    const [juegosSnap, jugadoresSnap, partidasSnap] = await Promise.all([
+      getDocs(collection(db, "juegos")),
+      getDocs(collection(db, "jugadores")),
+      getDocs(collection(db, "partidas"))
+    ]);
 
-    // Actualizar contadores
-    document.getElementById("total-juegos").innerText = juegosSnap.size;
-    document.getElementById("total-jugadores").innerText = jugadoresSnap.size;
-    document.getElementById("total-partidas").innerText = partidasSnap.size;
+    if (totalJuegosEl) totalJuegosEl.innerText = juegosSnap.size;
+    if (totalJugadoresEl) totalJugadoresEl.innerText = jugadoresSnap.size;
+    if (totalPartidasEl) totalPartidasEl.innerText = partidasSnap.size;
 
-    // Renderizar lista de juegos recientes
-    const listaJuegos = document.getElementById("lista-juegos");
-    if (juegosSnap.empty) {
-      listaJuegos.innerHTML = `<p class="empty-text">No hay juegos cargados aún.</p>`;
-    } else {
-      listaJuegos.innerHTML = "";
-      juegosSnap.forEach(doc => {
-        const juego = doc.data();
-        const div = document.createElement("div");
-        div.className = "juego-item-mini";
-        div.style.cssText = "display:flex; align-items:center; gap:0.75rem; padding:0.5rem 0; border-bottom:1px solid var(--border-color);";
-        div.innerHTML = `
-          <img src="${juego.imagenUrl || 'https://via.placeholder.com/40'}" style="width:40px; height:40px; object-fit:cover; border-radius:4px;">
-          <div>
-            <strong style="font-size:0.9rem; display:block;">${juego.titulo}</strong>
-            <span style="font-size:0.75rem; color:var(--text-muted);">${juego.minJugadores}-${juego.maxJugadores} jug. | ${juego.duracion} min</span>
-          </div>
-        `;
-        listaJuegos.appendChild(div);
-      });
-    }
-
+    renderJuegos(juegosSnap);
+    renderJugadores(jugadoresSnap);
+    renderPartidas(partidasSnap);
   } catch (error) {
-    console.error("Error cargando los datos de Firebase: ", error);
+    console.error("Error cargando los datos de Firebase:", error);
   }
 }
 
-window.addEventListener("DOMContentLoaded", cargarDashboard);
+function renderJuegos(juegosSnap) {
+  if (!listaJuegosEl) return;
 
+  if (juegosSnap.empty) {
+    listaJuegosEl.innerHTML = `<p class="empty-text">No hay juegos cargados aún.</p>`;
+    return;
+  }
+
+  listaJuegosEl.innerHTML = "";
+  juegosSnap.forEach((docSnap) => {
+    const juego = docSnap.data();
+    const div = document.createElement("div");
+    div.className = "juego-item-mini";
+    div.style.cssText =
+      "display:flex; align-items:center; gap:0.75rem; padding:0.5rem 0; border-bottom:1px solid var(--border-color);";
+
+    const imagen = juego.imagenUrl || "https://via.placeholder.com/40";
+    div.innerHTML = `
+      <img src="${imagen}" alt="${juego.titulo}" style="width:40px; height:40px; object-fit:cover; border-radius:4px;">
+      <div>
+        <strong style="font-size:0.9rem; display:block;">${juego.titulo}</strong>
+        <span style="font-size:0.75rem; color:var(--text-muted);">${juego.minJugadores}-${juego.maxJugadores} jug. | ${juego.duracion} min</span>
+      </div>
+    `;
+    listaJuegosEl.appendChild(div);
+  });
+}
+
+function renderJugadores(jugadoresSnap) {
+  if (!listaJugadoresEl) return;
+
+  if (jugadoresSnap.empty) {
+    listaJugadoresEl.innerHTML = `<p class="empty-text">No hay jugadores añadidos.</p>`;
+    return;
+  }
+
+  listaJugadoresEl.innerHTML = "";
+  jugadoresSnap.forEach((docSnap) => {
+    const jugador = docSnap.data();
+    const div = document.createElement("div");
+    div.className = "jugador-item-mini";
+    div.style.cssText =
+      "display:flex; align-items:center; gap:0.75rem; padding:0.5rem 0; border-bottom:1px solid var(--border-color);";
+
+    const inicial = (jugador.nombre || "?").charAt(0).toUpperCase();
+    const colorFicha = jugador.color || "#10b981";
+    const avatarHtml = jugador.avatarUrl
+      ? `<img src="${jugador.avatarUrl}" alt="${jugador.nombre}" style="width:36px; height:36px; object-fit:cover; border-radius:50%;">`
+      : `<span style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:${colorFicha}; color:#fff; font-weight:700; font-size:0.85rem;">${inicial}</span>`;
+
+    const detalleSecundario = [
+      jugador.apodo ? `"${jugador.apodo}"` : null,
+      jugador.nivel || null,
+      jugador.juegoFavorito ? `Fav: ${jugador.juegoFavorito}` : null
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+    div.innerHTML = `
+      ${avatarHtml}
+      <div>
+        <strong style="font-size:0.9rem; display:block;">${jugador.nombre}</strong>
+        <span style="font-size:0.75rem; color:var(--text-muted);">${detalleSecundario || "Sin detalles extra"}</span>
+      </div>
+    `;
+    listaJugadoresEl.appendChild(div);
+  });
+}
+
+function formatearFechaDashboard(valor) {
+  if (!valor) return "";
+  if (typeof valor === "string") return valor;
+  if (valor.toDate) return valor.toDate().toISOString().split("T")[0];
+  return "";
+}
+
+function renderPartidas(partidasSnap) {
+  if (!listaPartidasEl) return;
+
+  if (partidasSnap.empty) {
+    listaPartidasEl.innerHTML = `<p class="empty-text">No hay partidas registradas.</p>`;
+    return;
+  }
+
+  const partidas = [];
+  partidasSnap.forEach((docSnap) => {
+    partidas.push(docSnap.data());
+  });
+
+  partidas.sort((a, b) => {
+    const tA = a.fechaCreacion?.toMillis ? a.fechaCreacion.toMillis() : new Date(a.fechaCreacion || 0).getTime();
+    const tB = b.fechaCreacion?.toMillis ? b.fechaCreacion.toMillis() : new Date(b.fechaCreacion || 0).getTime();
+    return tB - tA;
+  });
+
+  listaPartidasEl.innerHTML = "";
+  partidas.slice(0, 5).forEach((partida) => {
+    const div = document.createElement("div");
+    div.className = "partida-item-mini";
+    div.style.cssText =
+      "display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.5rem 0; border-bottom:1px solid var(--border-color);";
+
+    const tituloJuego = partida.juegoTitulo || partida.juego || "Partida";
+    const ganadorTexto = partida.ganador ? `Ganador: ${partida.ganador}` : "Sin ganador registrado";
+    const fechaTexto = formatearFechaDashboard(partida.fecha);
+
+    div.innerHTML = `
+      <div>
+        <strong style="font-size:0.9rem; display:block;">${tituloJuego}</strong>
+        <span style="font-size:0.75rem; color:var(--text-muted);">${ganadorTexto}</span>
+      </div>
+      <span style="font-size:0.75rem; color:var(--text-muted);">${fechaTexto}</span>
+    `;
+    listaPartidasEl.appendChild(div);
+  });
+}
 // ==========================================
-// 2. CONTROL DEL MODAL
+// 2. CONTROL DEL MODAL DE JUEGO
 // ==========================================
 function abrirModal() {
-  modalJuego.classList.add('active');
+  if (modalJuego) modalJuego.classList.add("active");
 }
 
 function cerrarModal() {
-  modalJuego.classList.remove('active');
-  formJuego.reset();
-  statusBgg.innerText = "";
-  resultadosDiv.style.display = "none";
+  if (!modalJuego) return;
+  modalJuego.classList.remove("active");
+  if (formJuego) formJuego.reset();
+  if (statusBgg) statusBgg.innerText = "";
+  if (resultadosDiv) {
+    resultadosDiv.style.display = "none";
+    resultadosDiv.innerHTML = "";
+  }
   if (previewContainer) previewContainer.style.display = "none";
+  if (imgPreview) imgPreview.src = "";
 }
 
-btnAbrirModal.addEventListener('click', abrirModal);
-btnCerrarModal.addEventListener('click', cerrarModal);
-btnCancelar.addEventListener('click', cerrarModal);
+if (btnAbrirModal) btnAbrirModal.addEventListener("click", abrirModal);
+if (btnCerrarModal) btnCerrarModal.addEventListener("click", cerrarModal);
+if (btnCancelar) btnCancelar.addEventListener("click", cerrarModal);
 
-modalJuego.addEventListener('click', (e) => {
-  if (e.target === modalJuego) cerrarModal();
-});
+if (modalJuego) {
+  modalJuego.addEventListener("click", (e) => {
+    if (e.target === modalJuego) cerrarModal();
+  });
+}
 
 // ==========================================
 // 3. INTEGRACIÓN CON BGG (SEARCH & THING)
 // ==========================================
-const BGG_API_SEARCH = "https://boardgamegeek.com/xmlapi2/search";
-const BGG_API_THING = "https://boardgamegeek.com/xmlapi2/thing";
-
-btnBuscarBGG.addEventListener('click', async () => {
-  const query = inputTitulo.value.trim();
-  if (!query) {
-    statusBgg.innerText = "Por favor, escribe el nombre de un juego.";
-    return;
-  }
-
-  statusBgg.innerText = "Buscando en BoardGameGeek...";
-  resultadosDiv.style.display = "none";
-  resultadosDiv.innerHTML = "";
-
-  try {
-    const response = await fetch(`${BGG_API_SEARCH}?type=boardgame&query=${encodeURIComponent(query)}`);
-    if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
-
-    const xmlText = await response.text();
-    const parser = new DOMParser();
-    const xmlDoc = parser.parseFromString(xmlText, "text/xml");
-    const items = xmlDoc.getElementsByTagName("item");
-
-    if (items.length === 0) {
-      statusBgg.innerText = "No se encontraron coincidencias en BGG.";
+if (btnBuscarBGG) {
+  btnBuscarBGG.addEventListener("click", async () => {
+    const query = inputTitulo ? inputTitulo.value.trim() : "";
+    if (!query) {
+      if (statusBgg) statusBgg.innerText = "Por favor, escribe el nombre de un juego.";
       return;
     }
 
-    statusBgg.innerText = "Selecciona el juego correcto:";
-    resultadosDiv.style.display = "block";
-
-    const maxResults = Math.min(items.length, 6);
-    for (let i = 0; i < maxResults; i++) {
-      const item = items[i];
-      const id = item.getAttribute("id");
-      const nameNode = item.getElementsByTagName("name")[0];
-      const name = nameNode ? nameNode.getAttribute("value") : "Sin título";
-      const yearNode = item.getElementsByTagName("yearpublished")[0];
-      const year = yearNode ? yearNode.getAttribute("value") : "";
-
-      const div = document.createElement("div");
-      div.className = "bgg-item";
-      div.innerHTML = `<span><strong>${name}</strong></span> <span class="bgg-item-year">${year ? `(${year})` : ''}</span>`;
-      
-      div.addEventListener("click", () => obtenerDetalleJuegoBGG(id));
-      resultadosDiv.appendChild(div);
+    if (statusBgg) statusBgg.innerText = "Buscando en BoardGameGeek...";
+    if (resultadosDiv) {
+      resultadosDiv.style.display = "none";
+      resultadosDiv.innerHTML = "";
     }
-  } catch (error) {
-    console.error("Error buscando en BGG:", error);
-    statusBgg.innerText = "Error de conexión con BGG.";
-  }
-});
+
+    try {
+      const response = await fetch(
+        `${BGG_API_SEARCH}?type=boardgame&query=${encodeURIComponent(query)}`
+      );
+      if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
+
+      const xmlText = await response.text();
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlText, "text/xml");
+      const items = xmlDoc.getElementsByTagName("item");
+
+      if (items.length === 0) {
+        if (statusBgg) statusBgg.innerText = "No se encontraron coincidencias en BGG.";
+        return;
+      }
+
+      if (statusBgg) statusBgg.innerText = "Selecciona el juego correcto:";
+      if (resultadosDiv) resultadosDiv.style.display = "block";
+
+      const maxResults = Math.min(items.length, 6);
+      for (let i = 0; i < maxResults; i++) {
+        const item = items[i];
+        const id = item.getAttribute("id");
+        const name = item.getElementsByTagName("name")[0]?.getAttribute("value") || "Sin título";
+        const year = item.getElementsByTagName("yearpublished")[0]?.getAttribute("value") || "";
+
+        const div = document.createElement("div");
+        div.className = "bgg-item";
+        div.innerHTML = `<span><strong>${name}</strong></span> <span class="bgg-item-year">${year ? `(${year})` : ""}</span>`;
+        div.addEventListener("click", () => obtenerDetalleJuegoBGG(id));
+        resultadosDiv.appendChild(div);
+      }
+    } catch (error) {
+      console.error("Error buscando en BGG:", error);
+      if (statusBgg) statusBgg.innerText = "Error de conexión con BGG.";
+    }
+  });
+}
 
 async function obtenerDetalleJuegoBGG(bggId) {
-  statusBgg.innerText = "Cargando detalles del juego...";
-  resultadosDiv.style.display = "none";
+  if (statusBgg) statusBgg.innerText = "Cargando detalles del juego...";
+  if (resultadosDiv) resultadosDiv.style.display = "none";
 
   try {
     const response = await fetch(`${BGG_API_THING}?id=${bggId}`);
-    const xmlText = await response.text();
+    if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
 
+    const xmlText = await response.text();
     const parser = new DOMParser();
     const xmlDoc = parser.parseFromString(xmlText, "text/xml");
     const item = xmlDoc.getElementsByTagName("item")[0];
@@ -170,13 +283,13 @@ async function obtenerDetalleJuegoBGG(bggId) {
     const minPlayers = item.querySelector("minplayers")?.getAttribute("value") || 1;
     const maxPlayers = item.querySelector("maxplayers")?.getAttribute("value") || 4;
     const playingTime = item.querySelector("playingtime")?.getAttribute("value") || 60;
-    const image = item.querySelector("image")?.textContent || item.querySelector("thumbnail")?.textContent || "";
-    
-    const autorNode = item.querySelector('link[type="boardgamedesigner"]');
-    const autor = autorNode ? autorNode.getAttribute("value") : "";
-
-    const catNode = item.querySelector('link[type="boardgamecategory"]');
-    const categoria = catNode ? catNode.getAttribute("value") : "";
+    const image =
+      item.querySelector("image")?.textContent ||
+      item.querySelector("thumbnail")?.textContent ||
+      "";
+    const autor = item.querySelector('link[type="boardgamedesigner"]')?.getAttribute("value") || "";
+    const categoria =
+      item.querySelector('link[type="boardgamecategory"]')?.getAttribute("value") || "";
 
     document.getElementById("titulo").value = titulo;
     document.getElementById("anio").value = anio;
@@ -187,42 +300,49 @@ async function obtenerDetalleJuegoBGG(bggId) {
     document.getElementById("categoria").value = categoria;
     document.getElementById("imagenUrl").value = image;
 
-    if (image && previewContainer) {
-      document.getElementById("img-preview").src = image;
+    if (image && previewContainer && imgPreview) {
+      imgPreview.src = image;
       previewContainer.style.display = "flex";
     }
 
-    statusBgg.innerText = "¡Datos rellenados automáticamente!";
+    if (statusBgg) statusBgg.innerText = "¡Datos rellenados automáticamente!";
   } catch (error) {
     console.error("Error obteniendo detalles del juego:", error);
-    statusBgg.innerText = "Error al cargar la ficha del juego.";
+    if (statusBgg) statusBgg.innerText = "Error al cargar la ficha del juego.";
   }
 }
 
 // ==========================================
 // 4. GUARDAR JUEGO EN FIRESTORE
 // ==========================================
-formJuego.addEventListener('submit', async (e) => {
-  e.preventDefault(); // Evita recargar la página
+if (formJuego) {
+  formJuego.addEventListener("submit", async (e) => {
+    e.preventDefault();
 
-  const nuevoJuego = {
-    titulo: document.getElementById("titulo").value,
-    autor: document.getElementById("autor").value,
-    anio: Number(document.getElementById("anio").value) || null,
-    minJugadores: Number(document.getElementById("minJugadores").value),
-    maxJugadores: Number(document.getElementById("maxJugadores").value),
-    duracion: Number(document.getElementById("duracion").value),
-    categoria: document.getElementById("categoria").value,
-    imagenUrl: document.getElementById("imagenUrl").value,
-    fechaCreacion: new Date()
-  };
+    const nuevoJuego = {
+      titulo: document.getElementById("titulo").value.trim(),
+      autor: document.getElementById("autor").value.trim(),
+      anio: Number(document.getElementById("anio").value) || null,
+      minJugadores: Number(document.getElementById("minJugadores").value),
+      maxJugadores: Number(document.getElementById("maxJugadores").value),
+      duracion: Number(document.getElementById("duracion").value),
+      categoria: document.getElementById("categoria").value.trim(),
+      imagenUrl: document.getElementById("imagenUrl").value.trim(),
+      fechaCreacion: new Date()
+    };
 
-  try {
-    await addDoc(collection(db, "juegos"), nuevoJuego);
-    cerrarModal();
-    cargarDashboard(); // Recarga la vista para mostrar el nuevo juego
-  } catch (error) {
-    console.error("Error al guardar el juego:", error);
-    alert("Hubo un error al guardar el juego en Firestore.");
-  }
-});
+    try {
+      await addDoc(collection(db, "juegos"), nuevoJuego);
+      cerrarModal();
+      await cargarDashboard();
+    } catch (error) {
+      console.error("Error al guardar el juego:", error);
+      alert("Hubo un error al guardar el juego en Firestore.");
+    }
+  });
+}
+
+// ==========================================
+// INICIO
+// ==========================================
+window.addEventListener("DOMContentLoaded", cargarDashboard);

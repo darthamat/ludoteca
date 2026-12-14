@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LudoBiblioteca - Base de Datos</title>
+  
+  <!-- Tu misma hoja de estilos -->
+  <link rel="stylesheet" href="css/styles.css">
+  
+  <!-- Iconos Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- BARRA DE NAVEGACIÓN -->
+  <nav class="navbar">
+    <div class="brand">
+      <i data-lucide="dices" class="icon-brand"></i>
+      <h1>LudoBiblioteca</h1>
+    </div>
+    <div class="actions">
+      <!-- Enlace para volver al Dashboard -->
+      <a href="index.html" class="btn btn-secondary">
+        <i data-lucide="arrow-left"></i> Volver al Dashboard
+      </a>
+    </div>
+  </nav>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="container">
+
+    <header style="margin-bottom: 1.5rem;">
+      <h2>Gestión de Base de Datos</h2>
+      <p class="empty-text" style="text-align: left;">Añade nuevos juegos a tu colección y registra a los miembros de tu grupo de juego.</p>
+    </header>
+
+    <!-- GRID CON LOS DOS FORMULARIOS -->
+    <div class="dashboard-grid">
+
+      <!-- ==========================================
+           FORMULARIO 1: AÑADIR JUEGO
+           ========================================== -->
+      <section class="card section-card">
+        <div class="section-header">
+          <h2><i data-lucide="box" class="icon-indigo"></i> Nuevo Juego</h2>
+        </div>
+
+        <form id="form-nuevo-juego" class="modal-body" style="padding: 0;">
+          
+          <!-- Buscador BGG reutilizado de tu modal -->
+          <div class="form-group">
+            <label for="titulo">Nombre del Juego *</label>
+            <div class="input-with-button">
+              <input type="text" id="titulo" name="titulo" placeholder="Ej: Catan, Azul..." required>
+              <button type="button" id="btn-buscar-bgg" class="btn btn-primary btn-search">
+                <i data-lucide="search"></i> BGG
+              </button>
+            </div>
+            <div id="bgg-resultados" class="bgg-results-list" style="display: none;"></div>
+            <span id="bgg-status" class="status-text"></span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="autor">Autor / Diseñador</label>
+              <input type="text" id="autor" name="autor" placeholder="Ej: Michael Kiesling">
+            </div>
+            <div class="form-group">
+              <label for="anio">Año</label>
+              <input type="number" id="anio" name="anio" placeholder="Ej: 2017">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="minJugadores">Min. Jugadores *</label>
+              <input type="number" id="minJugadores" name="minJugadores" min="1" value="1" required>
+            </div>
+            <div class="form-group">
+              <label for="maxJugadores">Máx. Jugadores *</label>
+              <input type="number" id="maxJugadores" name="maxJugadores" min="1" value="4" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="duracion">Duración (min)</label>
+              <input type="number" id="duracion" name="duracion" min="5" step="5" value="45">
+            </div>
+            <div class="form-group">
+              <label for="categoria">Categoría / Mecánica</label>
+              <input type="text" id="categoria" name="categoria" placeholder="Ej: Abstracto, Familiar">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="imagenUrl">URL de la carátula</label>
+            <input type="url" id="imagenUrl" name="imagenUrl" placeholder="https://...">
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+            <i data-lucide="save"></i> Guardar Juego en BD
+          </button>
+        </form>
+      </section>
+
+      <!-- ==========================================
+           FORMULARIO 2: AÑADIR JUGADOR
+           ========================================== -->
+      <section class="card section-card">
+        <div class="section-header">
+          <h2><i data-lucide="user-plus" class="icon-emerald"></i> Nuevo Jugador</h2>
+        </div>
+
+        <form id="form-nuevo-jugador" class="modal-body" style="padding: 0;">
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="nombreJugador">Nombre *</label>
+              <input type="text" id="nombreJugador" name="nombre" placeholder="Ej: Laura" required>
+            </div>
+            <div class="form-group">
+              <label for="apodoJugador">Apodo / Alias</label>
+              <input type="text" id="apodoJugador" name="apodo" placeholder="Ej: La Estratega">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="colorJugador">Color de ficha favorito</label>
+              <input type="color" id="colorJugador" name="color" value="#4f46e5" style="height: 40px; padding: 2px; cursor: pointer;">
+            </div>
+            <div class="form-group">
+              <label for="nivelJugador">Perfil / Experiencia</label>
+              <select id="nivelJugador" name="nivel" style="width: 100%; padding: 0.6rem; border-radius: 6px; border: 1px solid #cbd5e1;">
+                <option value="Casual">Casual / Familiar</option>
+                <option value="Intermedio" selected>Intermedio</option>
+                <option value="Jugón">Jugón / Eurogamer</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="juegoFavorito">Juego Favorito (Opcional)</label>
+            <input type="text" id="juegoFavorito" name="juegoFavorito" placeholder="Ej: Terraforming Mars">
+          </div>
+
+          <div class="form-group">
+            <label for="avatarUrl">URL de Avatar (Opcional)</label>
+            <input type="url" id="avatarUrl" name="avatarUrl" placeholder="https://...">
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+            <i data-lucide="user-check"></i> Registrar Jugador en BD
+          </button>
+        </form>
+      </section>
+
+    </div>
+
+    <!-- ==========================================
+         VISTA PREVIA DE LA BASE DE DATOS ACTUAL
+         ========================================== -->
+    <div class="dashboard-grid" style="margin-top: 2rem;">
+      <section class="card section-card">
+        <div class="section-header">
+          <h2>Juegos Registrados (<span id="count-juegos">0</span>)</h2>
+        </div>
+        <div id="preview-lista-juegos" class="section-content">
+          <p class="empty-text">Aún no hay juegos en la base de datos.</p>
+        </div>
+      </section>
+
+      <section class="card section-card">
+        <div class="section-header">
+          <h2>Jugadores Registrados (<span id="count-jugadores">0</span>)</h2>
+        </div>
+        <div id="preview-lista-jugadores" class="section-content">
+          <p class="empty-text">Aún no hay jugadores en la base de datos.</p>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <script>
+    lucide.createIcons();
+  </script>
+  <!-- Script específico para manejar los formularios y guardar en LocalStorage -->
+  <script type="module" src="js/registro.js"></script>
+</body>
+</html>
